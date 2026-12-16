@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  pgfault:
+    image: sahariardev/pgfault:latest
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGFAULT_BACKEND: postgres:5432
+      PGFAULT_USER: postgres
+      PGFAULT_PASSWORD: postgres
+      PGFAULT_API_TOKEN: demo-token
+      PGFAULT_CAPTURE_QUERY_TEXT: "true"
+    ports:
+      - "6432:6432"   # PostgreSQL wire protocol (the app connects here)
+      - "6433:6433"   # HTTP control plane
+    volumes:
+      - pgfault-data:/var/lib/pgfault
+
+volumes:
+  pgfault-data:

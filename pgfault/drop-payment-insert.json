@@ -1,0 +1,12 @@
+{
+  "id": "drop-payment-insert",
+  "mode": "safe",
+  "match": {
+    "direction": "frontend_to_backend",
+    "phase": "query",
+    "query_regex": "(?i)^\\s*insert\\s+into\\s+payments\\b"
+  },
+  "action": {
+    "type": "drop"
+  }
+}
